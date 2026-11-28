@@ -12,6 +12,7 @@
 
 - **Everything on your desktop in one click:** apps, shortcuts, files and folders, with their real icons.
 - **Cascading folders:** hover a folder to browse inside it, level by level.
+- **Drag & drop from the menu:** drag any file or folder straight into a browser, WhatsApp Web, a chat or an upload box, without minimizing anything. Dragging copies, so the desktop file stays put.
 - **Show desktop for the main screen only:** minimizes windows on your main screen and leaves your other monitors alone. Click again to bring them back.
 - **Lives next to the clock**, under the `^` hidden-icons arrow, or in the Start menu, so you can pin it to the taskbar from there.
 - **12 built-in icons, plus your own:** use the `+` tile to add any PNG/ICO/JPG.

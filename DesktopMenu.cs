@@ -66,15 +66,36 @@ static partial class Program
                           f.Extension.Equals(".url", StringComparison.OrdinalIgnoreCase)
                 ? Path.GetFileNameWithoutExtension(f.Name) : f.Name;
             string path = f.FullName;
-            items.Add(new ToolStripMenuItem(name, GetImage(path), (s, e) => Open(path)));
+            items.Add(Draggable(new ToolStripMenuItem(name, GetImage(path), (s, e) => Open(path)), path));
         }
         if (items.Count == 0) items.Add(new ToolStripMenuItem(L("empty")) { Enabled = false });
+    }
+
+    // Drag an item out of the menu (into a browser, WhatsApp, Explorer...) like dragging it off the desktop.
+    static ToolStripMenuItem Draggable(ToolStripMenuItem item, string path)
+    {
+        Point down = Point.Empty; bool pressed = false;
+        item.MouseDown += (s, e) => { pressed = e.Button == MouseButtons.Left; down = Cursor.Position; };
+        item.MouseUp += (s, e) => pressed = false;
+        item.MouseMove += (s, e) =>
+        {
+            if (!pressed || (Control.MouseButtons & MouseButtons.Left) == 0) { pressed = false; return; }
+            var p = Cursor.Position; var size = SystemInformation.DragSize;
+            if (Math.Abs(p.X - down.X) < size.Width && Math.Abs(p.Y - down.Y) < size.Height) return;
+            pressed = false;
+            ToolStrip root = item.Owner;   // close the whole menu so the drop target is visible
+            while (root is ToolStripDropDown && ((ToolStripDropDown)root).OwnerItem != null) root = ((ToolStripDropDown)root).OwnerItem.Owner;
+            if (root is ToolStripDropDown) ((ToolStripDropDown)root).Close(ToolStripDropDownCloseReason.ItemClicked);
+            // Copy/Link only: never move the file off the desktop by accident.
+            root.DoDragDrop(new DataObject(DataFormats.FileDrop, new[] { path }), DragDropEffects.Copy | DragDropEffects.Link);
+        };
+        return item;
     }
 
     // Subfolders load their contents only when hovered, so deep trees stay fast.
     static ToolStripMenuItem FolderItem(string path, string name)
     {
-        var item = new ToolStripMenuItem(name, GetImage(path));
+        var item = Draggable(new ToolStripMenuItem(name, GetImage(path)), path);
         item.DropDownItems.Add("...");
         item.DropDownOpening += (s, e) =>
         {
